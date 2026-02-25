@@ -17,7 +17,6 @@ urlpatterns = [
     path("team/invite/", views.team_invite, name="team_invite"),
     path("invite/<uuid:token>/", views.invite_accept, name="invite_accept"),
     path("projects/", views.projects_page, name="projects"),
-    path("projects/3d/", views.projects_3d_page, name="projects_3d"),
     path("projects/create/", views.projects_create, name="projects_create"),
     path(
         "projects/<uuid:project_id>/complete/",

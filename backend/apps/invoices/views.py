@@ -1,5 +1,7 @@
-from rest_framework import viewsets
+from rest_framework import viewsets, status
+from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
+from rest_framework.response import Response
 
 from django.utils.translation import gettext_lazy as _
 
@@ -48,6 +50,20 @@ class InvoiceViewSet(OrganizationScopedViewSet):
 
     def perform_create(self, serializer):
         serializer.save(organization=self.organization, created_by=self.request.user)
+
+    @action(detail=True, methods=['post'])
+    def mark_as_paid(self, request, pk=None) -> Response:
+        invoice = self.get_object()
+        invoice.mark_as_paid()
+        serializer = self.get_serializer(invoice)
+        return Response(serializer.data)
+
+    @action(detail=True, methods=['post'])
+    def mark_as_unpaid(self, request, pk=None) -> Response:
+        invoice = self.get_object()
+        invoice.mark_as_unpaid()
+        serializer = self.get_serializer(invoice)
+        return Response(serializer.data)
 
 
 class InvoiceItemViewSet(OrganizationScopedViewSet):

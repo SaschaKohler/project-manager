@@ -17,6 +17,7 @@ urlpatterns = [
     path("team/invite/", views.team_invite, name="team_invite"),
     path("invite/<uuid:token>/", views.invite_accept, name="invite_accept"),
     path("projects/", views.projects_page, name="projects"),
+    path("projects/3d/", views.projects_3d_page, name="projects_3d"),
     path("projects/create/", views.projects_create, name="projects_create"),
     path(
         "projects/<uuid:project_id>/complete/",
@@ -189,6 +190,16 @@ urlpatterns = [
         "invoices/<uuid:invoice_id>/pdf/",
         invoices.invoices_pdf,
         name="invoices_pdf",
+    ),
+    path(
+        "invoices/<uuid:invoice_id>/mark-paid/",
+        invoices.invoices_mark_paid,
+        name="invoices_mark_paid",
+    ),
+    path(
+        "invoices/<uuid:invoice_id>/mark-unpaid/",
+        invoices.invoices_mark_unpaid,
+        name="invoices_mark_unpaid",
     ),
     path("companies/", views.companies_page, name="companies"),
     path("companies/create/", views.companies_create, name="companies_create"),

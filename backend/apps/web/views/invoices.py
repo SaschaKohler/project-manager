@@ -276,6 +276,68 @@ def invoices_detail(request, invoice_id):
 
 
 @login_required
+def invoices_mark_paid(request, invoice_id):
+    """Mark an invoice as paid."""
+    if request.active_org is None:
+        return redirect("web:onboarding")
+    if request.method != "POST":
+        raise Http404()
+
+    org = request.active_org
+    try:
+        invoice = Invoice.objects.get(
+            id=invoice_id,
+            organization=org,
+            company__owner=request.user,
+        )
+    except Invoice.DoesNotExist as exc:
+        raise Http404() from exc
+
+    invoice.mark_as_paid()
+
+    if request.headers.get("HX-Request") == "true":
+        row_html = render_to_string(
+            "web/app/invoices/_invoice_row.html",
+            {**web_shell_context(request), "invoice": invoice},
+            request=request,
+        )
+        return HttpResponse(row_html)
+
+    return redirect("web:invoices_detail", invoice_id=invoice.id)
+
+
+@login_required
+def invoices_mark_unpaid(request, invoice_id):
+    """Mark an invoice as unpaid."""
+    if request.active_org is None:
+        return redirect("web:onboarding")
+    if request.method != "POST":
+        raise Http404()
+
+    org = request.active_org
+    try:
+        invoice = Invoice.objects.get(
+            id=invoice_id,
+            organization=org,
+            company__owner=request.user,
+        )
+    except Invoice.DoesNotExist as exc:
+        raise Http404() from exc
+
+    invoice.mark_as_unpaid()
+
+    if request.headers.get("HX-Request") == "true":
+        row_html = render_to_string(
+            "web/app/invoices/_invoice_row.html",
+            {**web_shell_context(request), "invoice": invoice},
+            request=request,
+        )
+        return HttpResponse(row_html)
+
+    return redirect("web:invoices_detail", invoice_id=invoice.id)
+
+
+@login_required
 def invoices_pdf(request, invoice_id):
     """Generate PDF for invoice."""
     if request.active_org is None:
@@ -320,9 +382,18 @@ def invoices_pdf(request, invoice_id):
         html_doc = HTML(string=html_content, base_url=request.build_absolute_uri())
         pdf_file = html_doc.write_pdf()
 
+        # Create descriptive filename
+        # Sanitize recipient name for filename (remove special characters)
+        import re
+        safe_recipient_name = re.sub(r'[^\w\s-]', '', invoice.recipient_name)
+        safe_recipient_name = re.sub(r'[-\s]+', '-', safe_recipient_name).strip('-')
+        
+        # Format: Rechnung_RecipientName_001-21-01-2026.pdf
+        filename = f"Rechnung_{safe_recipient_name}_{invoice.invoice_number}.pdf"
+        
         # Return PDF response
         response = HttpResponse(pdf_file, content_type='application/pdf')
-        response['Content-Disposition'] = f'attachment; filename="invoice-{invoice.invoice_number}.pdf"'
+        response['Content-Disposition'] = f'attachment; filename="{filename}"'
         return response
 
     except Exception as e:

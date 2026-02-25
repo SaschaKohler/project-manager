@@ -26,11 +26,12 @@ class InvoiceSerializer(serializers.ModelSerializer):
             'company',
             'recipient_name', 'recipient_address', 'recipient_zip', 'recipient_city',
             'subtotal', 'vat_rate', 'vat_amount', 'total',
+            'is_paid', 'paid_at',
             'items', 'created_at', 'updated_at'
         ]
         read_only_fields = [
             'id', 'invoice_number', 'subtotal', 'vat_amount', 'total',
-            'created_at', 'updated_at'
+            'paid_at', 'created_at', 'updated_at'
         ]
 
     def validate_company(self, company: Company) -> Company:

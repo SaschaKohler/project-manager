@@ -95,6 +95,9 @@ class Invoice(models.Model):
         default=PdfTemplate.CLASSIC,
     )
 
+    is_paid = models.BooleanField(default=False)
+    paid_at = models.DateTimeField(null=True, blank=True)
+
     created_by = models.ForeignKey(
         'accounts.User',
         on_delete=models.PROTECT,
@@ -171,6 +174,18 @@ class Invoice(models.Model):
         if template == self.PdfTemplate.MINIMAL:
             return "web/invoices/pdf_minimal.html"
         return "web/invoices/pdf.html"
+
+    def mark_as_paid(self, paid_at: timezone.datetime | None = None) -> None:
+        if not self.is_paid:
+            self.is_paid = True
+            self.paid_at = paid_at or timezone.now()
+            self.save(update_fields=['is_paid', 'paid_at'])
+
+    def mark_as_unpaid(self) -> None:
+        if self.is_paid:
+            self.is_paid = False
+            self.paid_at = None
+            self.save(update_fields=['is_paid', 'paid_at'])
 
 
 class InvoiceItem(models.Model):

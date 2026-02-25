@@ -11,10 +11,10 @@ class InvoiceItemInline(admin.TabularInline):
 
 @admin.register(Invoice)
 class InvoiceAdmin(admin.ModelAdmin):
-    list_display = ['invoice_number', 'recipient_name', 'invoice_date', 'total', 'organization']
-    list_filter = ['organization', 'invoice_date']
+    list_display = ['invoice_number', 'recipient_name', 'invoice_date', 'total', 'is_paid', 'paid_at', 'organization']
+    list_filter = ['organization', 'invoice_date', 'is_paid']
     search_fields = ['invoice_number', 'recipient_name']
-    readonly_fields = ['invoice_number', 'subtotal', 'vat_amount', 'total']
+    readonly_fields = ['invoice_number', 'subtotal', 'vat_amount', 'total', 'paid_at']
     inlines = [InvoiceItemInline]
 
     def get_queryset(self, request):
